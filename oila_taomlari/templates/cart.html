@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% load orders_extras %}
+{% block title %}Savat — Oila taomlari{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Savat</h1></div>
+{% if items %}
+<div class="split">
+  <section class="panel" aria-label="Savatdagi taomlar">
+    {% if unavailable %}<div class="warn">Ayrim taomlar hozir mavjud emas: {% for i in unavailable %}{{ i.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Buyurtma berish uchun ularni olib tashlang.</div>{% endif %}
+    {% for i in items %}
+    <div class="cartrow">
+      <div>
+        <h3>{{ i.product.name }}</h3><div class="muted">Omborda: {{ i.product.stock_quantity }} porsiya</div>
+        <div class="muted">{{ i.product.price|som }} dan</div>
+      </div>
+      <div class="sum">{{ i.subtotal|som }}</div>
+      <form method="post" class="qty">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ i.id }}">
+        <button name="action" value="dec" aria-label="Kamaytirish">−</button>
+        <output>{{ i.quantity }}</output>
+        <button name="action" value="inc" aria-label="Ko‘paytirish">+</button>
+      </form>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ i.id }}">
+        <button class="remove" name="action" value="remove">Olib tashlash</button>
+      </form>
+    </div>
+    {% endfor %}
+  </section>
+
+  <aside class="panel sticky" aria-label="Buyurtma xulosasi">
+    <div class="row big"><span>Jami</span><span>{{ total|som }}</span></div>
+    <div class="meter {% if not remaining %}full{% endif %}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}"><span style="width:{{ percent }}%"></span></div>
+    {% if remaining %}
+      <p class="muted">Minimal buyurtma {{ minimum|som }}. Yana {{ remaining|som }} qo‘shing.</p>
+      <a class="btn wide ghost" href="{% url 'home' %}#menu">Menyuga qaytish</a>
+    {% elif unavailable %}
+      <p class="error">Mavjud bo‘lmagan taomlarni olib tashlang.</p>
+    {% else %}
+      <p class="muted">Minimal summaga yetdingiz.</p>
+      <a class="btn wide" href="{% url 'checkout' %}">Buyurtmani rasmiylashtirish</a>
+    {% endif %}
+  </aside>
+</div>
+{% else %}
+<div class="empty">Savat bo‘sh. <a href="{% url 'home' %}#menu">Menyudan taom tanlang</a></div>
+{% endif %}
+{% endblock %}

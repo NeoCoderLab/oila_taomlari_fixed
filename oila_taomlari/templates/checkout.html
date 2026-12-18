@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% load orders_extras %}
+{% block title %}Buyurtma berish — Oila taomlari{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Buyurtmani rasmiylashtirish</h1><p>Manzil va telefon raqamingizni kiriting, kuryer shu ma’lumot bo‘yicha topadi.</p></div>
+<div class="split">
+  <form class="panel" method="post">{% csrf_token %}
+    <div class="field">
+      <label for="address">Yetkazib berish manzili</label>
+      <input id="address" type="text" name="address" required autocomplete="street-address" value="{{ form.address }}" placeholder="Tuman, ko‘cha, uy, xonadon">
+    </div>
+    <div class="field">
+      <label for="phone">Telefon raqami</label>
+      <input id="phone" type="tel" name="phone" required autocomplete="tel" value="{{ form.phone }}" placeholder="+998 90 123 45 67">
+    </div>
+    <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+      <legend class="label">To‘lov usuli</legend>
+      <div class="pay">
+        <label><input type="radio" name="payment_method" value="cash" {% if form.payment_method == 'cash' %}checked{% endif %}><span>Naqd<small>Kuryerga yetkazilganda to‘laysiz</small></span></label>
+        <label><input type="radio" name="payment_method" value="click" {% if form.payment_method == 'click' %}checked{% endif %}><span>Click<small>Demo: faqat to‘lov usuli qayd etiladi</small></span></label>
+        <label><input type="radio" name="payment_method" value="payme" {% if form.payment_method == 'payme' %}checked{% endif %}><span>Payme<small>Demo: faqat to‘lov usuli qayd etiladi</small></span></label>
+      </div>
+    </fieldset>
+    <button class="btn wide">Buyurtmani tasdiqlash</button>
+  </form>
+
+  <aside class="panel sticky" aria-label="Buyurtma tarkibi">
+    <h2 style="font-size:22px;margin-bottom:10px">Buyurtma tarkibi</h2>
+    <ul class="lines">
+      {% for i in items %}<li><span>{{ i.product.name }} × {{ i.quantity }}</span><b>{{ i.subtotal|som }}</b></li>{% endfor %}
+    </ul>
+    <div class="row big"><span>Jami</span><span>{{ total|som }}</span></div>
+    <p class="muted" style="margin-top:10px"><a href="{% url 'cart' %}">Savatni o‘zgartirish</a></p>
+  </aside>
+</div>
+{% endblock %}

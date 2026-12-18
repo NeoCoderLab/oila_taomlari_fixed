@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Ro‘yxatdan o‘tish — Oila taomlari{% endblock %}
+{% block content %}
+<div class="panel auth">
+  <h1>Ro‘yxatdan o‘tish</h1>
+  <form method="post">{% csrf_token %}
+    {% include 'registration/_form.html' %}
+    <button class="btn wide">Hisob yaratish</button>
+  </form>
+  <p class="muted" style="margin-top:14px">Hisobingiz bormi? <a href="{% url 'login' %}">Kirish</a></p>
+</div>
+{% endblock %}

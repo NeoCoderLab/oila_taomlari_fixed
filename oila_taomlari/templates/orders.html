@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load orders_extras %}
+{% block title %}Buyurtmalarim — Oila taomlari{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Buyurtmalarim</h1></div>
+{% for o in orders %}
+<article class="panel order">
+  <div class="order-head"><h2 style="font-size:22px">Buyurtma №{{ o.id }}</h2><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></div>
+  <div class="order-meta">{{ o.created_at|date:'d.m.Y, H:i' }}. Manzil: {{ o.address }}{% if o.courier %}. Kuryer: {{ o.courier.username }}{% endif %}</div>
+  {% if o.progress %}
+  <ol class="steps" aria-label="Buyurtma bosqichlari">
+    {% for s in o.progress %}<li class="{% if s.done %}done{% elif s.current %}current{% endif %}" {% if s.current %}aria-current="step"{% endif %}>{{ s.label }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+  <ul class="lines">
+    {% for i in o.items.all %}<li><span>{{ i.product_name }} × {{ i.quantity }}</span><span>{{ i.subtotal|som }}</span></li>{% endfor %}
+  </ul>
+  <div class="row big"><span class="muted" style="font:400 16px var(--body)">{{ o.get_payment_method_display }}, {{ o.get_payment_status_display|lower }}</span><span>{{ o.total_price|som }}</span></div>
+</article>
+{% empty %}
+<div class="empty">Hali buyurtma bermagansiz. <a href="{% url 'home' %}#menu">Menyuga o‘tish</a></div>
+{% endfor %}
+{% endblock %}

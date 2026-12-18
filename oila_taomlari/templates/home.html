@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load static orders_extras %}
+{% block title %}Menyu — Oila taomlari{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Uy taomlari issiq holda eshigingizgacha</h1>
+    <p>Taomni tanlang, savatga qo‘shing va buyurtmangiz oshxonadan kuryergacha qayerda ekanini kuzating.</p>
+    <div class="hero-actions">
+      <a class="btn gold" href="#menu">Menyuni ko‘rish</a>
+      {% if not user.is_authenticated %}<a class="btn ghost" href="{% url 'signup' %}">Ro‘yxatdan o‘tish</a>{% endif %}
+    </div>
+  </div>
+  <img class="hero-plate" src="{% static 'plate.svg' %}" alt="Naqshli lagan">
+</section>
+
+<div class="menu-head" id="menu">
+  <h2>Bugungi menyu</h2>
+  <span class="muted">Minimal buyurtma {% min_order %}</span>
+</div>
+
+<nav class="tabs" aria-label="Kategoriyalar">
+  <a href="{% url 'home' %}#menu" {% if not selected %}aria-current="true"{% endif %}>Hammasi</a>
+  {% for c in categories %}<a href="?category={{ c.id }}#menu" {% if selected == c.id %}aria-current="true"{% endif %}>{{ c.name }}</a>{% endfor %}
+</nav>
+
+{% if products %}
+<ul class="menu">
+  {% for p in products %}
+  <li class="dish">
+    <div class="plate" aria-hidden="true">{% if p.image_url %}<img src="{{ p.image_url }}" alt="">{% else %}{{ p.emoji }}{% endif %}</div>
+    <div>
+      <div class="dish-top"><h3>{{ p.name }}</h3><span class="price">{{ p.price|som }}</span></div>
+      <p>{{ p.description|default:p.category.name }}</p><p class="stock-hint">Qoldi: <b>{{ p.stock_quantity }}</b> porsiya</p>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_to_cart' p.id %}">{% csrf_token %}<button class="btn small">Savatga qo‘shish</button></form>
+      {% else %}
+        <a class="btn small ghost" href="{% url 'login' %}?next=/">Buyurtma berish uchun kiring</a>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">Bu bo‘limda hozircha taom yo‘q. Boshqa kategoriyani tanlang.</div>
+{% endif %}
+{% endblock %}

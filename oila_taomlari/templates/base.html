@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Oila taomlari{% endblock %}</title>
+  <link rel="icon" href="{% static 'logo.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<a class="skip" href="#content">Asosiy mazmunga o‘tish</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'logo.svg' %}" alt="">Oila taomlari</a>
+    <nav aria-label="Asosiy menyu">
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'home' %}" {% if page == 'home' %}aria-current="page"{% endif %}>Menyu</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'cart' %}" {% if page == 'cart' %}aria-current="page"{% endif %}>Savat{% if cart_count %}<span class="badge" aria-label="{{ cart_count }} ta">{{ cart_count }}</span>{% endif %}</a>
+        <a href="{% url 'saas_home' %}">SaaS kabineti</a>
+        <a href="{% url 'my_orders' %}" {% if page == 'my_orders' %}aria-current="page"{% endif %}>Buyurtmalarim</a>
+        {% if user_role == 'kitchen' or user_role == 'admin' %}<a href="{% url 'kitchen' %}" {% if page == 'kitchen' %}aria-current="page"{% endif %}>Oshxona</a>{% endif %}
+        {% if user_role == 'courier' or user_role == 'admin' %}<a href="{% url 'courier' %}" {% if page == 'courier' %}aria-current="page"{% endif %}>Kuryer</a>{% endif %}
+        {% if user_role == 'admin' %}<a href="{% url 'admin_dashboard' %}">Boshqaruv</a><a href="{% url 'admin:index' %}">Django admin</a>{% endif %}
+        <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn">Chiqish ({{ user.username }})</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Kirish</a>
+        <a class="btn small" href="{% url 'signup' %}">Ro‘yxatdan o‘tish</a>
+      {% endif %}
+      {% endwith %}
+    </nav>
+  </div>
+</header>
+<main id="content">
+  {% for message in messages %}<div class="notice notice-{{ message.level_tag }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Oila taomlari. Uy taomlari, qulay buyurtma.</footer>
+</body>
+</html>
