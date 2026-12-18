@@ -1,3 +1,4 @@
+14
 # Oila Taomlari — Django SaaS demo
 
 Restoranlar uchun ko‘p-tenantli boshqaruv paneli va onlayn buyurtma prototipi.
